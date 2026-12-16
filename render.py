@@ -724,10 +724,36 @@ def build_narration_track(scenes, durations, path):
 
 
 # ---------- main ----------
+def preview(scenes):
+    """One frame per scene at 70% through it, as a contact sheet, in seconds."""
+    os.makedirs(OUT, exist_ok=True)
+    shots = []
+    for i, sc in enumerate(scenes):
+        dur = sc["min_duration"]
+        p = os.path.join(OUT, "shot_%02d.png" % i)
+        build_frame(sc, dur * 0.7, dur).resize((WIDTH // 3, HEIGHT // 3), Image.LANCZOS).save(p)
+        shots.append(p)
+        print("  preview %d/%d" % (i + 1, len(scenes)), flush=True)
+    cols = 5
+    rows = (len(shots) + cols - 1) // cols
+    tw, th = WIDTH // 3, HEIGHT // 3
+    sheet = Image.new("RGB", (cols * tw, rows * th), (0, 0, 0))
+    for i, p in enumerate(shots):
+        with Image.open(p) as im:
+            sheet.paste(im, ((i % cols) * tw, (i // cols) * th))
+    sheet.save(os.path.join(OUT, "contact-sheet.png"))
+    print("Wrote %s/contact-sheet.png" % OUT, flush=True)
+
+
 def main():
     with open(os.path.join(os.path.dirname(__file__), "script.json")) as f:
         data = json.load(f)
     scenes = data["scenes"]
+
+    if "--preview" in sys.argv:
+        preview(scenes)
+        return
+
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT, exist_ok=True)
 

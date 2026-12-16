@@ -1,0 +1,25 @@
+name: Preview Scenes
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install -q Pillow numpy
+
+      - name: Render preview sheet
+        run: python3 render.py --preview
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-sheet
+          path: output/contact-sheet.png
+          retention-days: 7
