@@ -55,7 +55,8 @@
       "narration": "But she never told me what happens if you fall asleep.",
       "caption": "if you fall asleep",
       "emphasis": ["ASLEEP"],
-      "zoom": [0.96, 0.90]
+      "zoom": [0.96, 0.90],
+      "darken": 0.45
     },
     {
       "min_duration": 5.0,
@@ -122,10 +123,12 @@
     },
     {
       "min_duration": 5.5,
-      "visual": "hallway",
+      "visual": "window_dark",
       "char": "sister",
-      "char_x": 0.52,
-      "char_scale": 1.0,
+      "char_x": 0.58,
+      "char_scale": 0.95,
+      "ghost": true,
+      "darken": 0.5,
       "narration": "Then my sister spoke from the hallway. She said, you're not supposed to keep it full.",
       "caption": "\"you're not supposed to keep it FULL\"",
       "emphasis": ["FULL"],
@@ -134,11 +137,12 @@
     },
     {
       "min_duration": 5.5,
-      "visual": "hallway",
+      "visual": "window_dark",
       "char": "sister",
       "char_x": 0.50,
       "char_scale": 1.15,
       "moon_in_hands": true,
+      "darken": 0.5,
       "narration": "She was dripping wet. And she was holding the moon in her hands, like a plate.",
       "caption": "she was holding the moon",
       "emphasis": ["moon"],

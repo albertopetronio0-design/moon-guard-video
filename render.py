@@ -98,6 +98,9 @@ def draw_kid(draw, x, y, h, mood="neutral", facing=1, holding_moon=False):
     if mood == "wet":
         skin = (200, 208, 214)
         shirt = (58, 78, 120)
+    elif mood == "ghost":
+        skin = (206, 214, 226)
+        shirt = (48, 64, 104)
 
     # legs
     leg_h = 30 * u
@@ -502,27 +505,48 @@ def draw_word(d, word, pos, f, color, scale=1.0):
 
 
 # ---------- scene builder ----------
-def build_frame(scene, t, dur, chars):
-    """One frame for a scene at time t (seconds into the scene)."""
+_SET_CACHE = {}
+
+def build_background(scene):
     key = scene["visual"]
-    fn = SCENE_SETS[key]
-    if key in ("window_moon", "window_dark"):
-        img = fn((WIDTH, HEIGHT), t, sky="moon" if key == "window_moon" else "dark",
-                 cold=0.0 if key == "window_moon" else 0.55)
-    elif key == "title_card":
+    if key == "title_card":
         img = vgradient((WIDTH, HEIGHT), (10, 12, 34), (44, 40, 76)).convert("RGB")
-        img = Image.alpha_composite(img.convert("RGBA"), glow((WIDTH, HEIGHT), (WIDTH * 0.5, HEIGHT * 0.34),
-                                                              WIDTH * 0.22, (200, 214, 255), 0.75).convert("RGBA")).convert("RGB")
         img.paste(stars((WIDTH, HEIGHT)), (0, 0))
+        img = Image.alpha_composite(img.convert("RGBA"), glow((WIDTH, HEIGHT), (WIDTH * 0.5, HEIGHT * 0.34),
+                                                              WIDTH * 0.20, (200, 214, 255), 0.75).convert("RGBA")).convert("RGB")
         d = ImageDraw.Draw(img)
         r = WIDTH * 0.17
         mx, my = WIDTH * 0.5, HEIGHT * 0.34
         d.ellipse([mx - r, my - r, mx + r, my + r], fill=(248, 248, 226), outline=(210, 212, 186), width=4)
         d.ellipse([mx - r * 0.4, my - r * 0.22, mx - r * 0.06, my + r * 0.10], fill=(228, 228, 204))
         d.ellipse([mx + r * 0.14, my + r * 0.20, mx + r * 0.44, my + r * 0.50], fill=(228, 228, 204))
-    else:
-        img = fn((WIDTH, HEIGHT), t)
+        return img
+    fn = SCENE_SETS[key]
+    if key in ("window_moon", "window_dark"):
+        return fn((WIDTH, HEIGHT), 0.0, sky="moon" if key == "window_moon" else "dark",
+                  cold=0.0 if key == "window_moon" else 0.55)
+    return fn((WIDTH, HEIGHT), 0.0)
 
+def scene_background(scene):
+    sid = id(scene)
+    if sid not in _SET_CACHE:
+        _SET_CACHE[sid] = build_background(scene)
+    return _SET_CACHE[sid]
+
+_VIG = None
+def vignette():
+    global _VIG
+    if _VIG is None:
+        vig = Image.new("L", (WIDTH, HEIGHT), 0)
+        vd = ImageDraw.Draw(vig)
+        vd.ellipse([-WIDTH * 0.25, -HEIGHT * 0.15, WIDTH * 1.25, HEIGHT * 1.15], fill=255)
+        _VIG = vig.filter(ImageFilter.GaussianBlur(WIDTH * 0.12))
+    return _VIG
+
+
+def build_frame(scene, t, dur, chars=None):
+    """One frame for a scene at time t (seconds into the scene)."""
+    img = scene_background(scene).copy()
     d = ImageDraw.Draw(img, "RGBA")
 
     # characters
@@ -538,7 +562,8 @@ def build_frame(scene, t, dur, chars):
             bob = math.sin(t * 2.2) * 0.5
             draw_figure(d, x, feet, h, sway=bob)
         elif scene["char"] == "sister":
-            draw_kid(d, x, feet, h, mood="wet", holding_moon=bool(scene.get("moon_in_hands")))
+            draw_kid(d, x, feet, h, mood="ghost" if scene.get("ghost") else "wet",
+                     holding_moon=bool(scene.get("moon_in_hands")))
             # dripping water
             rnd = random.Random(int(t * 8))
             for _ in range(6):
@@ -547,6 +572,12 @@ def build_frame(scene, t, dur, chars):
                 d.ellipse([dx, dy, dx + 6, dy + 14], fill=(150, 200, 255, 170))
         else:
             draw_kid(d, x, feet, h, mood=mood, facing=1)
+
+    # scene darkening (sits over set and character, under the caption)
+    if scene.get("darken"):
+        veil = Image.new("RGB", (WIDTH, HEIGHT), (4, 6, 14))
+        img = Image.blend(img, veil, scene["darken"])
+        d = ImageDraw.Draw(img, "RGBA")
 
     # extra props: floating numbers for the counting beat
     if scene["visual"] == "window_dark" and scene.get("char") == "figure":
@@ -563,12 +594,7 @@ def build_frame(scene, t, dur, chars):
         draw_caption(img, scene["caption"], scene.get("emphasis"), p_in)
 
     # color grade + vignette
-    vig = Image.new("L", (WIDTH, HEIGHT), 0)
-    vd = ImageDraw.Draw(vig)
-    vd.ellipse([-WIDTH * 0.25, -HEIGHT * 0.15, WIDTH * 1.25, HEIGHT * 1.15], fill=255)
-    vig = vig.filter(ImageFilter.GaussianBlur(WIDTH * 0.12))
-    black = Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))
-    img = Image.composite(img, black, vig)
+    img = Image.composite(img, Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0)), vignette())
 
     # fade in/out per scene
     fade = 0.22
@@ -589,7 +615,7 @@ def render_frames(scene, dur, start_time, ffmpeg_proc):
         t = i / FPS
         p = i / max(1, n - 1)
         z = lerp(cams[0], cams[1], ease_in_out(p))
-        frame = build_frame(scene, t, dur, None)
+        frame = build_frame(scene, t, dur)
         if abs(z - 1.0) > 0.001:
             cw, chh = WIDTH / z, HEIGHT / z
             # subtle handheld drift
