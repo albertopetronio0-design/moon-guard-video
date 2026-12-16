@@ -3,7 +3,12 @@ name: Render Video
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "video/**"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   render:
@@ -39,3 +44,14 @@ jobs:
             output.mp4
             output/contact-sheet.png
           retention-days: 7
+
+      - name: Publish video into the repo
+        run: |
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          mkdir -p video
+          cp output.mp4 video/moon-guard.mp4
+          cp output/contact-sheet.png video/contact-sheet.png
+          git add video
+          git commit -m "Render moon guard video" || echo "nothing changed"
+          git push
