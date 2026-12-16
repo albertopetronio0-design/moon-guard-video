@@ -2,124 +2,170 @@
   "title": "In this town, the last kid awake has to guard the moon until sunrise. Something tries to take it. Tonight.",
   "scenes": [
     {
-      "duration": 4.0,
+      "min_duration": 4.0,
+      "visual": "town_moon",
       "narration": "In this town, the last kid awake has to guard the moon until sunrise.",
-      "caption_words": ["last", "kid", "awake", "guard", "moon"],
-      "bg_color": [25, 25, 60],
-      "character": "kid_normal",
-      "character_position": "center"
+      "caption": "the last kid awake guards the moon",
+      "emphasis": ["moon"],
+      "zoom": [0.99, 0.90]
     },
     {
-      "duration": 3.5,
-      "narration": "Every night at ten PM, all the kids check their windows.",
-      "caption_words": ["every", "night", "ten PM", "windows"],
-      "bg_color": [30, 30, 70],
-      "character": "kid_looking",
-      "character_position": "right"
+      "min_duration": 4.5,
+      "visual": "window_moon",
+      "narration": "Every night at ten, all the kids check their windows. If the moon is in yours, you're the guard.",
+      "caption": "if the moon is in your window, you're the guard",
+      "emphasis": ["guard"],
+      "zoom": [0.94, 0.99]
     },
     {
-      "duration": 3.5,
-      "narration": "If you see the moon through yours, you're the guard.",
-      "caption_words": ["see", "moon", "you're", "the guard"],
-      "bg_color": [35, 35, 80],
-      "character": "kid_worried",
-      "character_position": "center"
+      "min_duration": 2.5,
+      "visual": "window_moon",
+      "char": "kid_brave",
+      "char_x": 0.30,
+      "char_scale": 0.85,
+      "narration": "Last year, it was my sister.",
+      "caption": "last year it was my sister",
+      "zoom": [0.90, 0.96]
     },
     {
-      "duration": 4.0,
-      "narration": "My sister had it once. She said something tall came to her window at three AM.",
-      "caption_words": ["sister", "something", "tall", "three AM"],
-      "bg_color": [20, 20, 50],
-      "character": "kid_scared",
-      "character_position": "left"
+      "min_duration": 5.0,
+      "visual": "window_dark",
+      "narration": "She said something came to her window at three A M. It never knocked. It just pointed.",
+      "caption": "it never knocked. it just pointed",
+      "emphasis": ["pointed"],
+      "shake": true,
+      "zoom": [0.99, 0.88]
     },
     {
-      "duration": 3.5,
-      "narration": "It didn't speak. It just pointed at the moon.",
-      "caption_words": ["didn't", "speak", "pointed"],
-      "bg_color": [15, 15, 40],
-      "character": "shadow_figure",
-      "character_position": "right"
+      "min_duration": 3.5,
+      "visual": "window_dark",
+      "char": "figure",
+      "char_x": 0.72,
+      "char_scale": 1.15,
+      "narration": "It stayed until the sky turned grey. Then it was gone.",
+      "caption": "then it was gone",
+      "zoom": [0.88, 0.99]
     },
     {
-      "duration": 4.0,
-      "narration": "She stayed awake. The thing left before sunrise.",
-      "caption_words": ["stayed", "awake", "left", "sunrise"],
-      "bg_color": [25, 25, 55],
-      "character": "kid_determined",
-      "character_position": "center"
-    },
-    {
-      "duration": 3.5,
+      "min_duration": 3.0,
+      "visual": "window_moon",
+      "char": "kid_scared",
+      "char_x": 0.70,
+      "char_scale": 0.9,
       "narration": "But she never told me what happens if you fall asleep.",
-      "caption_words": ["never", "told", "fall asleep"],
-      "bg_color": [20, 20, 45],
-      "character": "kid_worried",
-      "character_position": "right"
+      "caption": "if you fall asleep",
+      "emphasis": ["ASLEEP"],
+      "zoom": [0.96, 0.90]
     },
     {
-      "duration": 4.5,
-      "narration": "Tonight, I checked my window. The moon was there. Right in the center.",
-      "caption_words": ["tonight", "checked", "moon", "there"],
-      "bg_color": [30, 30, 65],
-      "character": "kid_shocked",
-      "character_position": "center"
+      "min_duration": 5.0,
+      "visual": "window_moon",
+      "char": "kid_scared",
+      "char_x": 0.50,
+      "char_scale": 1.0,
+      "narration": "Tonight, I checked my window. The moon was there. Right in the middle of the glass.",
+      "caption": "tonight, the moon was in my window",
+      "emphasis": ["my"],
+      "shake": true,
+      "zoom": [0.99, 0.86]
     },
     {
-      "duration": 4.0,
-      "narration": "I set every alarm I had. Drank three energy drinks. Turned on all the lights.",
-      "caption_words": ["every", "alarm", "three", "all lights"],
-      "bg_color": [40, 40, 85],
-      "character": "kid_preparing",
-      "character_position": "left"
+      "min_duration": 4.5,
+      "visual": "room_lights",
+      "char": "kid_brave",
+      "char_x": 0.28,
+      "char_scale": 0.85,
+      "narration": "I set six alarms. I turned on every light in the house. I sat on the floor and I waited.",
+      "caption": "six alarms. every light. I waited",
+      "zoom": [0.92, 0.99]
     },
     {
-      "duration": 4.5,
-      "narration": "At two fifty-nine AM, I heard tapping on the glass.",
-      "caption_words": ["two", "fifty-nine", "tapping", "glass"],
-      "bg_color": [10, 10, 30],
-      "character": "kid_frozen",
-      "character_position": "center"
+      "min_duration": 4.0,
+      "visual": "window_dark",
+      "char": "kid_scared",
+      "char_x": 0.30,
+      "char_scale": 0.95,
+      "narration": "At two fifty nine, the room went cold. My breath turned white.",
+      "caption": "the room went cold",
+      "zoom": [0.97, 0.89],
+      "shake": true
     },
     {
-      "duration": 5.0,
-      "narration": "I didn't look. I kept my eyes on the moon. The tapping got louder.",
-      "caption_words": ["didn't", "look", "eyes", "moon", "LOUDER"],
-      "bg_color": [5, 5, 20],
-      "character": "kid_terrified",
-      "character_position": "right"
+      "min_duration": 5.0,
+      "visual": "window_dark",
+      "char": "figure",
+      "char_x": 0.68,
+      "char_scale": 1.3,
+      "narration": "Something tapped the glass. Once. Twice. Then it started counting backwards.",
+      "caption": "tap. tap. then it started counting",
+      "emphasis": ["counting"],
+      "shake": true,
+      "zoom": [0.99, 0.85]
     },
     {
-      "duration": 4.5,
-      "narration": "Then it stopped. I looked at the window. It was gone.",
-      "caption_words": ["stopped", "looked", "gone"],
-      "bg_color": [15, 15, 35],
-      "character": "kid_relieved",
-      "character_position": "center"
+      "min_duration": 5.0,
+      "visual": "window_moon",
+      "char": "kid_brave",
+      "char_x": 0.50,
+      "char_scale": 1.0,
+      "narration": "But I didn't look. I kept my eyes on the moon, and I said the guard's promise out loud.",
+      "caption": "I didn't look. I kept my eyes on the moon",
+      "emphasis": ["moon"],
+      "zoom": [0.90, 0.98]
     },
     {
-      "duration": 5.0,
-      "narration": "I checked the moon. Still there. I stayed awake until six AM.",
-      "caption_words": ["checked", "still there", "six AM"],
-      "bg_color": [45, 45, 90],
-      "character": "kid_exhausted",
-      "character_position": "left"
+      "min_duration": 3.5,
+      "visual": "window_dark",
+      "narration": "The tapping stopped. I looked at the glass. There was nothing there.",
+      "caption": "there was nothing there",
+      "zoom": [0.95, 0.88]
     },
     {
-      "duration": 5.5,
-      "narration": "When the sun came up, I went outside. Every house on my street had their curtains open.",
-      "caption_words": ["sun", "outside", "every house", "curtains open"],
-      "bg_color": [80, 80, 120],
-      "character": "kid_walking",
-      "character_position": "center"
+      "min_duration": 5.5,
+      "visual": "hallway",
+      "char": "sister",
+      "char_x": 0.52,
+      "char_scale": 1.0,
+      "narration": "Then my sister spoke from the hallway. She said, you're not supposed to keep it full.",
+      "caption": "\"you're not supposed to keep it FULL\"",
+      "emphasis": ["FULL"],
+      "shake": true,
+      "zoom": [0.99, 0.86]
     },
     {
-      "duration": 6.0,
-      "narration": "Except one. My sister's room. Her curtains were closed. And the moon... was in her window.",
-      "caption_words": ["except one", "sister's room", "curtains closed", "moon", "her window"],
-      "bg_color": [20, 20, 50],
-      "character": "kid_horrified",
-      "character_position": "right"
+      "min_duration": 5.5,
+      "visual": "hallway",
+      "char": "sister",
+      "char_x": 0.50,
+      "char_scale": 1.15,
+      "moon_in_hands": true,
+      "narration": "She was dripping wet. And she was holding the moon in her hands, like a plate.",
+      "caption": "she was holding the moon",
+      "emphasis": ["moon"],
+      "zoom": [0.90, 0.99]
+    },
+    {
+      "min_duration": 5.5,
+      "visual": "dawn",
+      "narration": "The sun came up. Whatever was in that hallway went back into the glass, and my sister was asleep in her bed, soaked.",
+      "caption": "the sun came up. she was soaked.",
+      "zoom": [0.99, 0.89]
+    },
+    {
+      "min_duration": 6.0,
+      "visual": "window_curtains",
+      "narration": "So in this town, check your window at ten. If the moon is in it, stay awake. And whatever you do, never let it go full.",
+      "caption": "check your window at ten. NEVER let it go full.",
+      "emphasis": ["NEVER", "full"],
+      "shake": true,
+      "zoom": [0.99, 0.87]
+    },
+    {
+      "min_duration": 3.2,
+      "visual": "title_card",
+      "narration": "",
+      "caption": "In this town, the last kid awake has to guard the moon until sunrise.",
+      "zoom": [1.0, 0.98]
     }
   ]
 }
