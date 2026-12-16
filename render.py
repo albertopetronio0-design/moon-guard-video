@@ -296,18 +296,17 @@ def set_window(size, t, sky="moon", curtain=0.0, cold=0.0, open_curtains=False):
         rr = rnd.choice([1, 1, 2])
         sd.ellipse([sx - rr, sy - rr, sx + rr, sy + rr], fill=(210, 214, 240))
     img.paste(sky_img, (int(fx0), int(fy0)))
-    gimg = Image.new("RGB", size, (0, 0, 0))
-    gd = ImageDraw.Draw(gimg)
     if sky == "moon":
         mx, my, r = w * 0.50, h * 0.38, w * 0.15
+        img = Image.alpha_composite(img.convert("RGBA"), glow(size, (mx, my), r * 0.9, (208, 216, 255), 0.7).convert("RGBA")).convert("RGB")
+        moon_layer = Image.new("RGB", size, (10, 14, 40))
+        gd = ImageDraw.Draw(moon_layer)
         gd.ellipse([mx - r, my - r, mx + r, my + r], fill=(248, 248, 224), outline=(212, 212, 186), width=4)
         gd.ellipse([mx - r * 0.40, my - r * 0.25, mx - r * 0.08, my + r * 0.07], fill=(228, 228, 204))
         gd.ellipse([mx + r * 0.12, my + r * 0.18, mx + r * 0.42, my + r * 0.48], fill=(228, 228, 204))
-        img = Image.alpha_composite(img.convert("RGBA"), glow(size, (mx, my), r * 0.9, (208, 216, 255), 0.7).convert("RGBA")).convert("RGB")
-        img.paste(gimg.crop((int(fx0), int(fy0), int(fx1), int(fy1))), (int(fx0), int(fy0)))
-    else:
-        # empty / dark glass
-        pass
+        mask = Image.new("L", size, 0)
+        ImageDraw.Draw(mask).ellipse([mx - r - 5, my - r - 5, mx + r + 5, my + r + 5], fill=255)
+        img.paste(moon_layer, (0, 0), mask)
     d = ImageDraw.Draw(img, "RGBA")
     # mullions
     d.line([(w * 0.5, fy0), (w * 0.5, fy1)], fill=(44, 38, 48), width=12)
@@ -499,7 +498,8 @@ def draw_word(d, word, pos, f, color, scale=1.0):
         ld.text((20 - bb[0], 20 - bb[1]), word, font=f, fill=color + (255,))
         nw, nh = int(layer.width * scale), int(layer.height * scale)
         layer = layer.resize((nw, nh), Image.LANCZOS)
-        d._image.paste(layer, (int(pos[0] - 20 * scale), int(pos[1] - 20 * scale)), layer)
+        base = d._image
+        base.paste(layer, (int(pos[0] - 20 * scale), int(pos[1] - 20 * scale)), layer)
     else:
         d.text(pos, word, font=f, fill=color, stroke_width=7, stroke_fill=(0, 0, 0))
 
@@ -755,6 +755,7 @@ def main():
     print("  total runtime %.1fs" % total, flush=True)
 
     print("Rendering frames...", flush=True)
+    shots = []
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (WIDTH, HEIGHT), "-r", str(FPS), "-i", "-",
@@ -772,11 +773,24 @@ def main():
     cursor = 0.0
     for sc, dur in zip(scenes, durations):
         render_frames(sc, dur, cursor, proc)
+        shots_path = os.path.join(OUT, "shot_%02d.png" % len(shots))
+        build_frame(sc, dur * 0.7, dur).resize((WIDTH // 4, HEIGHT // 4), Image.LANCZOS).save(shots_path)
+        shots.append(shots_path)
         cursor += dur
     proc.stdin.close()
     proc.wait()
     if proc.returncode != 0:
         sys.exit("ffmpeg failed with %d" % proc.returncode)
+
+    # contact sheet so the look can be checked without watching the video
+    cols = 5
+    rows = (len(shots) + cols - 1) // cols
+    tw, th = WIDTH // 4, HEIGHT // 4
+    sheet = Image.new("RGB", (cols * tw, rows * th), (0, 0, 0))
+    for i, p in enumerate(shots):
+        with Image.open(p) as im:
+            sheet.paste(im, ((i % cols) * tw, (i // cols) * th))
+    sheet.save(os.path.join(OUT, "contact-sheet.png"))
 
     size = os.path.getsize(VIDEO)
     print("Done: %s (%.1f MB, %.1fs)" % (VIDEO, size / 1e6, total), flush=True)
