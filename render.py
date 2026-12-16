@@ -13,7 +13,7 @@ import struct
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-WIDTH, HEIGHT = 1080, 1920
+WIDTH, HEIGHT = 720, 1280
 FPS = 30
 FONT_PATH = os.path.join(os.path.dirname(__file__), "fonts", "LuckiestGuy-Regular.ttf")
 OUT = "output"
@@ -30,9 +30,8 @@ def font(size):
     except OSError:
         return ImageFont.load_default()
 
-F_TITLE = font(84)
-F_CAPTION = font(96)
-F_SMALL = font(46)
+F_TITLE = font(64)
+F_SMALL = font(30)
 
 # ---------- helpers ----------
 def clamp(v, lo, hi):
@@ -341,11 +340,11 @@ def set_room_lights(size, t):
     d.rectangle([w * 0.02, h * 0.04, w * 0.16, h * 0.13], fill=(255, 218, 140), outline=(120, 90, 50), width=4)
     # phone with six alarms
     px, py = w * 0.70, h * 0.80
-    d.rounded_rectangle([px - 90, py - 60, px + 90, py + 150], radius=14, fill=(24, 26, 36), outline=(120, 130, 160), width=4)
-    d.rectangle([px - 74, py - 40, px + 74, py + 130], fill=(40, 60, 92))
+    d.rounded_rectangle([px - 62, py - 44, px + 62, py + 108], radius=10, fill=(24, 26, 36), outline=(120, 130, 160), width=3)
+    d.rectangle([px - 52, py - 30, px + 52, py + 92], fill=(40, 60, 92))
     for i in range(6):
-        yy = py - 26 + i * 27
-        d.text((px - 58, yy), "6:%02d AM" % (i * 9 + 3), font=F_SMALL, fill=(180, 220, 255))
+        yy = py - 20 + i * 18
+        d.text((px - 40, yy), "6:%02d" % (i * 9 + 3), font=F_SMALL, fill=(180, 220, 255))
     return img
 
 
@@ -446,62 +445,47 @@ def caption_lines(text, max_chars=17):
 
 
 def draw_caption(img, text, emphasis, p_in):
-    w, h = img.size
-    d = ImageDraw.Draw(img, "RGBA")
+    strip = caption_strip(text, emphasis)
+    img.paste(strip, (0, int(HEIGHT * 0.60 - strip.height / 2)), strip)
+
+
+_CAP_CACHE = {}
+
+def caption_strip(text, emphasis):
+    """The caption as a pre-rendered transparent strip, so text is drawn once per scene."""
+    key = (text, tuple(emphasis or ()))
+    if key in _CAP_CACHE:
+        return _CAP_CACHE[key]
+    d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     lines = caption_lines(text)
-    size = 96
-    while size > 54:
+    size = 68
+    while size > 40:
         f = font(size)
-        longest = max(d.textlength(line, font=f) for line in lines)
-        if longest <= w * 0.84:
+        if max(d.textlength(line, font=f) for line in lines) <= WIDTH * 0.86:
             break
-        size -= 4
+        size -= 3
     f = font(size)
-    lh = int(size * 1.12)
-    total = lh * len(lines)
-    top = int(h * 0.60 - total / 2)
+    lh = int(size * 1.14)
+    strip = Image.new("RGBA", (WIDTH, lh * len(lines) + 24), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(strip)
     emph = {e.upper() for e in (emphasis or [])}
-    idx = 0
     for li, line in enumerate(lines):
-        y = top + li * lh
-        # measure to centre each line
-        widths = [d.textlength(word + " ", font=f) for word in line.split()]
-        line_w = sum(widths) - d.textlength(" ", font=f)
-        x = (w - line_w) / 2
+        y = 12 + li * lh
+        widths = [sd.textlength(word + " ", font=f) for word in line.split()]
+        line_w = sum(widths) - sd.textlength(" ", font=f)
+        x = (WIDTH - line_w) / 2
         for wi, word in enumerate(line.split()):
             clean = re.sub(r"[^A-Za-z0-9']", "", word).upper()
-            is_emph = clean in emph
-            color = (255, 226, 92) if is_emph else (255, 255, 255)
-            # pop only the emphasis words, everything else steady
-            scale = 1.0
-            if is_emph:
-                pop = math.sin(math.pi * clamp(p_in * 1.6, 0, 1))
-                scale = 1.0 + 0.06 * pop
-                # dark band behind the word
-                pad = 10
-                d.rounded_rectangle([x - pad, y - 4, x + widths[wi] + pad, y + lh - 8],
-                                    radius=12, fill=(0, 0, 0, 110))
-                color = mix((255, 255, 255), (255, 210, 70), pop)
-            draw_word(d, word, (x, y), f, color, scale)
+            if clean in emph:
+                sd.rounded_rectangle([x - 6, y + 2, x + widths[wi] + 4, y + lh - 6],
+                                     radius=8, fill=(0, 0, 0, 150))
+                color = (255, 214, 74, 255)
+            else:
+                color = (255, 255, 255, 255)
+            sd.text((x, y), word, font=f, fill=color, stroke_width=6, stroke_fill=(0, 0, 0, 255))
             x += widths[wi]
-            idx += 1
-
-
-def draw_word(d, word, pos, f, color, scale=1.0):
-    if scale != 1.0:
-        bb = d.textbbox((0, 0), word, font=f)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        layer = Image.new("RGBA", (int(tw + 40), int(th + 40)), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        ld.text((20 - bb[0], 20 - bb[1]), word, font=f, fill=(0, 0, 0, 255),
-                stroke_width=7, stroke_fill=(0, 0, 0, 255))
-        ld.text((20 - bb[0], 20 - bb[1]), word, font=f, fill=color + (255,))
-        nw, nh = int(layer.width * scale), int(layer.height * scale)
-        layer = layer.resize((nw, nh), Image.LANCZOS)
-        base = d._image
-        base.paste(layer, (int(pos[0] - 20 * scale), int(pos[1] - 20 * scale)), layer)
-    else:
-        d.text(pos, word, font=f, fill=color, stroke_width=7, stroke_fill=(0, 0, 0))
+    _CAP_CACHE[key] = strip
+    return strip
 
 
 # ---------- scene builder ----------
@@ -590,8 +574,7 @@ def build_frame(scene, t, dur, chars=None):
 
     # caption
     if scene.get("caption"):
-        p_in = clamp(t / max(0.001, dur * 0.85), 0, 1)
-        draw_caption(img, scene["caption"], scene.get("emphasis"), p_in)
+        draw_caption(img, scene["caption"], scene.get("emphasis"), 0)
 
     # color grade + vignette
     img = Image.composite(img, Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0)), vignette())
