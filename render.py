@@ -169,16 +169,16 @@ def draw_kid(draw, x, y, h, mood="neutral", facing=1, holding_moon=False):
         draw.arc([cx - 7 * u, my - 3 * u, cx + 7 * u, my + 8 * u], 20, 160, fill=(60, 30, 34), width=max(1, int(2 * u)))
 
     if holding_moon:
-        # both arms up, moon between the hands
+        # both arms up, moon held at chest height between the hands
         for side in (-1, 1):
             ax = cx + side * bw
-            draw.rounded_rectangle([ax - 6 * u, torso_top - 14 * u, ax + 6 * u, torso_top + 6 * u],
+            draw.rounded_rectangle([ax - 6 * u, torso_top - 6 * u, ax + 6 * u, torso_top + 16 * u],
                                    radius=3 * u, fill=skin, outline=(16, 18, 28), width=max(1, int(1.6 * u)))
-        mx, my2 = cx, torso_top - 22 * u
-        r = 17 * u
+        mx, my2 = cx, torso_top + 6 * u
+        r = 13 * u
         draw.ellipse([mx - r, my2 - r, mx + r, my2 + r], fill=(252, 250, 224), outline=(206, 200, 150), width=max(1, int(2 * u)))
-        draw.ellipse([mx - 7 * u, my2 - 6 * u, mx - 1 * u, my2], fill=(224, 220, 190))
-        draw.ellipse([mx + 4 * u, my2 + 3 * u, mx + 10 * u, my2 + 9 * u], fill=(224, 220, 190))
+        draw.ellipse([mx - 5 * u, my2 - 4 * u, mx - 1 * u, my2], fill=(224, 220, 190))
+        draw.ellipse([mx + 3 * u, my2 + 2 * u, mx + 7 * u, my2 + 6 * u], fill=(224, 220, 190))
     return head_top
 
 
@@ -337,7 +337,9 @@ def set_room_lights(size, t):
     # warm lamp glow top-left
     img = Image.alpha_composite(img.convert("RGBA"), glow(size, (w * 0.10, h * 0.12), w * 0.28, (255, 196, 96), 0.55).convert("RGBA")).convert("RGB")
     d = ImageDraw.Draw(img, "RGBA")
-    d.rectangle([w * 0.02, h * 0.04, w * 0.16, h * 0.13], fill=(255, 218, 140), outline=(120, 90, 50), width=4)
+    d.polygon([(w * 0.02, h * 0.10), (w * 0.15, h * 0.10), (w * 0.115, h * 0.045), (w * 0.055, h * 0.045)],
+              fill=(255, 226, 158), outline=(120, 90, 50))
+    d.line([(w * 0.085, h * 0.045), (w * 0.085, h * 0.01)], fill=(120, 90, 50), width=3)
     # phone with six alarms
     px, py = w * 0.70, h * 0.80
     d.rounded_rectangle([px - 62, py - 44, px + 62, py + 108], radius=10, fill=(24, 26, 36), outline=(120, 130, 160), width=3)
@@ -409,7 +411,7 @@ def set_window_curtains(size, t):
     for i in range(8):
         xx = w * (0.18 + i * 0.052)
         d.line([(xx, h * 0.14), (xx + 10, h * 0.68)], fill=(84, 42, 54), width=7)
-    mx, my, r = w * 0.735, h * 0.285, w * 0.070
+    mx, my, r = w * 0.735, h * 0.225, w * 0.070
     mimg = Image.new("RGB", size, (0, 0, 0))
     ImageDraw.Draw(mimg).ellipse([mx - r, my - r, mx + r, my + r], fill=(248, 248, 224))
     img = Image.alpha_composite(img.convert("RGBA"), glow(size, (mx, my), r, (200, 210, 255), 0.55).convert("RGBA")).convert("RGB")
@@ -446,7 +448,7 @@ def caption_lines(text, max_chars=17):
 
 def draw_caption(img, text, emphasis, p_in):
     strip = caption_strip(text, emphasis)
-    img.paste(strip, (0, int(HEIGHT * 0.60 - strip.height / 2)), strip)
+    img.paste(strip, (0, int(HEIGHT * 0.845 - strip.height / 2)), strip)
 
 
 _CAP_CACHE = {}
@@ -535,9 +537,9 @@ def build_frame(scene, t, dur, chars=None):
 
     # characters
     if scene.get("char"):
-        h = HEIGHT * 0.46 * scene.get("char_scale", 1.0)
+        h = HEIGHT * 0.40 * scene.get("char_scale", 1.0)
         x = WIDTH * scene.get("char_x", 0.5)
-        feet = HEIGHT * 0.80
+        feet = HEIGHT * 0.995
         mood = {
             "kid_scared": "fear", "kid_brave": "brave", "sister": "none",
             "kid_shocked": "shock", "kid_horror": "horror",
@@ -566,11 +568,10 @@ def build_frame(scene, t, dur, chars=None):
     # extra props: floating numbers for the counting beat
     if scene["visual"] == "window_dark" and scene.get("char") == "figure":
         for i in range(3):
-            n = 3 - ((int(t * 1.2) + i) % 4)
-            n = max(0, n)
-            xx = WIDTH * (0.16 + 0.12 * i)
-            yy = HEIGHT * (0.30 + 0.02 * math.sin(t * 3 + i))
-            d.text((xx, yy), str(n), font=font(120), fill=(255, 240, 200, 150))
+            n = max(0, 3 - ((int(t * 1.2) + i) % 4))
+            xx = WIDTH * (0.08 + 0.11 * i)
+            yy = HEIGHT * (0.22 + 0.02 * math.sin(t * 3 + i))
+            d.text((xx, yy), str(n), font=font(76), fill=(255, 240, 200, 110))
 
     # caption
     if scene.get("caption"):
