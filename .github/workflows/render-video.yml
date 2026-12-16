@@ -1,0 +1,32 @@
+name: Render Video
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install Pillow
+
+      - name: Render video
+        run: python3 render.py
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: in-this-town-video
+          path: output.mp4
+          retention-days: 7
